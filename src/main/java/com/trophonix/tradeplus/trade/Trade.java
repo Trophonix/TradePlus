@@ -1049,14 +1049,17 @@ public class Trade implements Listener {
     String type = item.getType().toString();
     List<String> checks = new ArrayList<>();
     if (Sounds.version < 113) {
+      @SuppressWarnings("deprecation")
       byte data = item.getData().getData();
       checks.add(type + ":" + data);
       checks.add(type.replace("_", "") + ":" + data);
       checks.add(type.replace("_", " ") + ":" + data);
-      try { // Throws exception for materials added after the flattening
-        checks.add(item.getType().getId() + ":" + data);
-        checks.add(Integer.toString(item.getType().getId()));
-      } catch (IllegalArgumentException ignored) {
+      try {
+        @SuppressWarnings("deprecation")
+        int materialId = item.getType().getId();
+        checks.add(materialId + ":" + data);
+        checks.add(Integer.toString(materialId));
+      } catch (IllegalArgumentException | NoSuchMethodError ignored) {
       }
     }
     checks.add(type);

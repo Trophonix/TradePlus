@@ -56,7 +56,7 @@ public class InvUtils {
   public static Inventory getSpectatorInventory(Player player1, Player player2) {
     String title =
         MsgUtils.color(pl.getTradeConfig().getSpectatorTitle());
-    if (Sounds.version > 1.8)
+    if (Sounds.version > 18)
       title = title.replace("%PLAYER1%", player1.getName()).replace("%PLAYER2%", player2.getName());
     Inventory inv = Bukkit.createInventory(new MenuInventoryHolder(), 54, title);
     ItemStack separator = pl.getTradeConfig().getSeparator().build();

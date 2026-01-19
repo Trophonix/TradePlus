@@ -52,15 +52,33 @@ public class ItemFactory {
       }
 
       if (data > 0) {
-        this.stack = new ItemStack(mat, 1, data, data);
+        if (Sounds.version >= 113) {
+          this.stack = new ItemStack(mat, 1);
+          ItemMeta meta = this.stack.getItemMeta();
+          if (meta instanceof org.bukkit.inventory.meta.Damageable) {
+            ((org.bukkit.inventory.meta.Damageable) meta).setDamage(data);
+            this.stack.setItemMeta(meta);
+          }
+        } else {
+          this.stack = new ItemStack(mat, 1, data, data);
+        }
       } else {
         this.stack = new ItemStack(mat);
       }
     }
   }
 
+  @SuppressWarnings("deprecation")
   public ItemFactory damage(short damage) {
-    stack.setDurability(damage);
+    if (Sounds.version >= 113) {
+      ItemMeta meta = stack.getItemMeta();
+      if (meta instanceof org.bukkit.inventory.meta.Damageable) {
+        ((org.bukkit.inventory.meta.Damageable) meta).setDamage(damage);
+        stack.setItemMeta(meta);
+      }
+    } else {
+      stack.setDurability(damage);
+    }
     return this;
   }
 

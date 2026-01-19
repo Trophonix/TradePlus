@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 public class Sounds {
 
   public static final int version;
+  public static final boolean isModernNMS;
   private static Sound pling;
   private static Sound click;
   private static Sound levelUp;
@@ -15,10 +16,35 @@ public class Sounds {
   private static Sound villagerHmm;
 
   static {
-    String[] split =
-        Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3].split("_");
-    version = Integer.parseInt(split[0].replace("v", "") + split[1]);
-//    System.out.println("You appear to be running version " + version);
+    int ver = 0;
+    boolean modern = false;
+
+    try {
+      String bukkitVersion = Bukkit.getBukkitVersion();
+      String[] parts = bukkitVersion.split("-")[0].split("\\.");
+      int major = Integer.parseInt(parts[0]);
+      int minor = Integer.parseInt(parts[1]);
+      ver = major * 100 + minor;
+
+      String packageName = Bukkit.getServer().getClass().getPackage().getName();
+      modern = !packageName.contains("v1_");
+    } catch (Exception e) {
+      try {
+        String packageName = Bukkit.getServer().getClass().getPackage().getName();
+        if (packageName.contains("v1_")) {
+          String[] split = packageName.split("\\.")[3].split("_");
+          ver = Integer.parseInt(split[0].replace("v", "") + split[1]);
+        } else {
+          ver = 120;
+          modern = true;
+        }
+      } catch (Exception ex) {
+        ver = 117;
+      }
+    }
+
+    version = ver;
+    isModernNMS = modern;
   }
 
   public static void loadSounds() {

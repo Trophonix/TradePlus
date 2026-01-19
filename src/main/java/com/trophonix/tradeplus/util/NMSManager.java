@@ -43,17 +43,39 @@ public class NMSManager {
     return true;
   }
 
+  public static boolean isModernNMS() {
+    return Sounds.isModernNMS;
+  }
+
   public static String getVersion() {
+    if (isModernNMS()) {
+      return "";
+    }
     String V = Bukkit.getServer().getClass().getPackage().getName();
     return V.substring(V.lastIndexOf('.') + 1) + ".";
   }
 
   public static boolean useNewVersion() {
+    if (isModernNMS()) {
+      return true;
+    }
     try {
       Class.forName("net.minecraft.server." + getVersion() + "ContainerAccess");
       return true;
     } catch (Exception e) {
       return false;
+    }
+  }
+
+  public static Class<?> getCraftBukkitClass(String className) {
+    try {
+      if (isModernNMS()) {
+        return Class.forName("org.bukkit.craftbukkit." + className);
+      }
+      return Class.forName("org.bukkit.craftbukkit." + getVersion() + className);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return null;
     }
   }
 
@@ -69,13 +91,15 @@ public class NMSManager {
   }
 
   public static Class<?> getNMSClass(String ClassName) {
-    Class<?> C = null;
     try {
+      if (isModernNMS()) {
+        return Class.forName("net.minecraft.server." + ClassName);
+      }
       return Class.forName("net.minecraft.server." + getVersion() + ClassName);
     } catch (Exception e) {
       e.printStackTrace();
+      return null;
     }
-    return C;
   }
 
   public static Method getMethod(Class<?> Class, String ClassName, Class<?>... Parameters) {
